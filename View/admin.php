@@ -2,6 +2,9 @@
 
 session_start();
 
+
+// ADMIN SECURITY
+
 if (!isset($_SESSION["logged_In"]) ||
     $_SESSION["role"] != "admin")
 {
@@ -9,79 +12,276 @@ if (!isset($_SESSION["logged_In"]) ||
     exit;
 }
 
+
+include "../Model/db.php";
+
+
+// TOTAL USERS
+
+$userQuery = "SELECT COUNT(*) AS total FROM users";
+
+$userResult = $conn->query($userQuery);
+
+$totalUsers = $userResult->fetch_assoc()["total"];
+
+
+
+
+// TOTAL BIKES
+
+$bikeQuery = "SELECT COUNT(*) AS total FROM bikes";
+
+$bikeResult = $conn->query($bikeQuery);
+
+$totalBikes = $bikeResult->fetch_assoc()["total"];
+
+
+
+
+// TOTAL SALES
+
+$saleQuery = "SELECT COUNT(*) AS total FROM activity";
+
+$saleResult = $conn->query($saleQuery);
+
+$totalSales = $saleResult->fetch_assoc()["total"];
+
+
+
 ?>
+
 
 <!DOCTYPE html>
 
 <html>
 
+
 <head>
 
-    <title>Admin Dashboard</title>
+<title>Admin Dashboard</title>
+
+
+<link rel="stylesheet" href="../Assets/css/style.css">
+
 
 </head>
 
+
+
 <body>
 
-    <h1>Admin Dashboard</h1>
-
-    <h2>
-        Welcome,
-        <?php echo htmlspecialchars($_SESSION["username"]); ?>
-    </h2>
 
 
-    <br>
+<header class="header">
 
 
-    <!-- MANAGE USERS -->
+<div class="logo">
 
-    <a href="manageUsers.php">
+🚲 BikeZone Admin
 
-        <input type="button"
-               value="Manage Users">
-
-    </a>
+</div>
 
 
-    <br><br>
+
+<div class="nav">
 
 
-    <!-- MANAGE BIKES -->
-
-    <a href="manageBikes.php">
-
-        <input type="button"
-               value="Manage Bikes">
-
-    </a>
+<a href="admin.php">
+Dashboard
+</a>
 
 
-    <br><br>
+<a href="logout.php">
+Logout
+</a>
 
 
-    <!-- ACTIVITY -->
-
-    <a href="activity.php">
-
-        <input type="button"
-               value="Buy and Sell Activity">
-
-    </a>
+</div>
 
 
-    <br><br>
+</header>
 
 
-    <!-- LOGOUT -->
 
-    <a href="logout.php">
 
-        <input type="button"
-               value="Logout">
 
-    </a>
+<div class="container">
+
+
+
+<h1>
+
+Welcome,
+
+<?php
+
+echo htmlspecialchars($_SESSION["username"]);
+
+?>
+
+</h1>
+
+
+<br>
+
+
+
+
+<div class="dashboard">
+
+
+
+<div class="dashboard-card">
+
+<h2>
+
+<?php echo $totalUsers; ?>
+
+</h2>
+
+
+<p>
+
+Total Users
+
+</p>
+
+
+</div>
+
+
+
+
+<div class="dashboard-card">
+
+
+<h2>
+
+<?php echo $totalBikes; ?>
+
+</h2>
+
+
+<p>
+
+Total Bikes
+
+</p>
+
+
+</div>
+
+
+
+
+<div class="dashboard-card">
+
+
+<h2>
+
+<?php echo $totalSales; ?>
+
+</h2>
+
+
+<p>
+
+Total Sales
+
+</p>
+
+
+</div>
+
+
+
+
+</div>
+
+
+
+
+<br><br>
+
+
+
+
+<div class="card">
+
+
+<h2>
+
+Admin Management
+
+</h2>
+
+
+<br>
+
+
+
+<a class="btn"
+
+href="manageUsers.php">
+
+Manage Users
+
+</a>
+
+
+
+&nbsp;
+
+
+
+<a class="btn"
+
+href="manageBikes.php">
+
+Manage Bikes
+
+</a>
+
+
+
+
+&nbsp;
+
+
+
+<a class="btn"
+
+href="activity.php">
+
+Buy & Sell Activity
+
+</a>
+
+
+
+</div>
+
+
+
+
+</div>
+
+
+
+
+
+<footer class="footer">
+
+
+© 2026 BikeZone | Admin Panel
+
+
+</footer>
+
+
+
 
 </body>
+
 
 </html>

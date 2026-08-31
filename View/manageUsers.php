@@ -3,7 +3,7 @@
 session_start();
 
 
-/* ADMIN SECURITY */
+// ADMIN SECURITY
 
 if (!isset($_SESSION["logged_In"]) ||
     $_SESSION["role"] != "admin")
@@ -16,50 +16,279 @@ if (!isset($_SESSION["logged_In"]) ||
 include "../Model/db.php";
 
 
-/* GET USERS */
+
+// SEARCH
+
+$search = "";
+
+
+if(isset($_GET["search"]))
+{
+    $search = trim($_GET["search"]);
+}
+
+
+
+if($search != "")
+{
+
 
 $sql = "SELECT id, name, email, username, role
+
         FROM users
+
+        WHERE name LIKE ?
+
+        OR email LIKE ?
+
+        OR username LIKE ?
+
+        ORDER BY id DESC";
+
+
+
+$stmt = $conn->prepare($sql);
+
+
+
+$value = "%" . $search . "%";
+
+
+
+$stmt->bind_param(
+    "sss",
+    $value,
+    $value,
+    $value
+);
+
+
+
+$stmt->execute();
+
+
+$result = $stmt->get_result();
+
+
+
+}
+
+else
+
+{
+
+
+$sql = "SELECT id, name, email, username, role
+
+        FROM users
+
         ORDER BY id DESC";
 
 
 $result = $conn->query($sql);
 
+
+}
+
+
+
 ?>
+
 
 <!DOCTYPE html>
 
 <html>
 
+
 <head>
 
-    <title>Manage Users</title>
+<title>Manage Users</title>
+
+
+<link rel="stylesheet" href="../Assets/css/style.css">
+
+
+<style>
+
+
+.badge{
+
+padding:6px 12px;
+
+border-radius:20px;
+
+color:white;
+
+font-size:13px;
+
+}
+
+
+
+.admin{
+
+background:#dc2626;
+
+}
+
+
+.seller{
+
+background:#2563eb;
+
+}
+
+
+.customer{
+
+background:#16a34a;
+
+}
+
+
+
+.delete-btn{
+
+background:#dc2626;
+
+padding:8px 15px;
+
+border-radius:8px;
+
+color:white;
+
+text-decoration:none;
+
+}
+
+
+
+.delete-btn:hover{
+
+background:#991b1b;
+
+}
+
+
+
+</style>
+
 
 </head>
+
+
 
 <body>
 
 
-<h1>Manage Users</h1>
+
+<header class="header">
+
+
+<div class="logo">
+
+🚲 BikeZone Admin
+
+</div>
 
 
 
-<table border="1" cellpadding="10">
+<div class="nav">
+
+
+<a href="admin.php">
+
+Dashboard
+
+</a>
+
+
+<a href="logout.php">
+
+Logout
+
+</a>
+
+
+</div>
+
+
+</header>
+
+
+
+
+
+<div class="container">
+
+
+
+<div class="card">
+
+
+<h1>
+
+Manage Users
+
+</h1>
+
+
+<br>
+
+
+
+
+<form method="GET">
+
+
+<input type="text"
+
+name="search"
+
+placeholder="Search user..."
+
+value="<?php echo htmlspecialchars($search); ?>">
+
+
+
+<input class="btn"
+
+type="submit"
+
+value="Search">
+
+
+</form>
+
+
+
+<br><br>
+
+
+
+
+<div class="table-box">
+
+
+<table>
+
 
 
 <tr>
 
-    <th>ID</th>
 
-    <th>Name</th>
+<th>ID</th>
 
-    <th>Email</th>
+<th>Name</th>
 
-    <th>Username</th>
+<th>Email</th>
 
-    <th>Role</th>
+<th>Username</th>
 
-    <th>Action</th>
+<th>Role</th>
+
+<th>Action</th>
+
 
 </tr>
 
@@ -67,14 +296,21 @@ $result = $conn->query($sql);
 
 <?php
 
-if ($result->num_rows > 0)
+
+
+if($result->num_rows > 0)
+
 {
 
-    while ($user = $result->fetch_assoc())
 
-    {
+while($user=$result->fetch_assoc())
+
+{
+
 
 ?>
+
+
 
 <tr>
 
@@ -89,11 +325,7 @@ if ($result->num_rows > 0)
 
 <td>
 
-<?php
-
-echo htmlspecialchars($user["name"]);
-
-?>
+<?php echo htmlspecialchars($user["name"]); ?>
 
 </td>
 
@@ -101,11 +333,7 @@ echo htmlspecialchars($user["name"]);
 
 <td>
 
-<?php
-
-echo htmlspecialchars($user["email"]);
-
-?>
+<?php echo htmlspecialchars($user["email"]); ?>
 
 </td>
 
@@ -113,11 +341,34 @@ echo htmlspecialchars($user["email"]);
 
 <td>
 
+<?php echo htmlspecialchars($user["username"]); ?>
+
+</td>
+
+
+
+
+<td>
+
+
+
 <?php
 
-echo htmlspecialchars($user["username"]);
+
+$role = $user["role"];
+
+
+echo "<span class='badge $role'>";
+
+echo ucfirst($role);
+
+echo "</span>";
+
+
 
 ?>
+
+
 
 </td>
 
@@ -125,39 +376,35 @@ echo htmlspecialchars($user["username"]);
 
 <td>
 
-<?php
-
-echo htmlspecialchars($user["role"]);
-
-?>
-
-</td>
 
 
+<a class="delete-btn"
 
-<td>
+href="../Controller/delete.php?action=user&id=<?php echo $user["id"]; ?>"
 
-
-<a href="../Controller/delete.php?action=user&id=<?php echo $user["id"]; ?>"
-
-onclick="return confirm('Are you sure you want to delete this user?');">
+onclick="return confirm('Delete this user?');">
 
 
-<input type="button" value="Delete">
+Delete
 
 
 </a>
 
 
+
 </td>
+
 
 
 </tr>
 
 
+
 <?php
 
-    }
+
+}
+
 
 }
 
@@ -165,8 +412,8 @@ else
 
 {
 
-?>
 
+?>
 
 <tr>
 
@@ -183,10 +430,16 @@ No Users Found
 
 }
 
+
 ?>
 
 
+
 </table>
+
+
+</div>
+
 
 
 
@@ -194,14 +447,37 @@ No Users Found
 
 
 
-<a href="admin.php">
+<a class="btn"
 
-<input type="button"
-       value="Back to Dashboard">
+href="admin.php">
+
+
+Back To Dashboard
+
 
 </a>
 
 
+
+</div>
+
+
+</div>
+
+
+
+
+<footer class="footer">
+
+
+© 2026 BikeZone | User Management
+
+
+</footer>
+
+
+
 </body>
+
 
 </html>

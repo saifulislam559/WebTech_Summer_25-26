@@ -3,8 +3,6 @@
 session_start();
 
 
-// CUSTOMER SECURITY
-
 if (!isset($_SESSION["logged_In"]) ||
     $_SESSION["role"] != "customer")
 {
@@ -17,13 +15,9 @@ include "../Model/db.php";
 
 
 
-// SEARCH VARIABLE
-
 $search = "";
 
 
-
-// CHECK SEARCH
 
 if(isset($_GET["search"]))
 {
@@ -32,33 +26,33 @@ if(isset($_GET["search"]))
 
 
 
-// GET BIKES
-
-
 if($search != "")
 {
 
-    // SEARCH BY NAME, BRAND, MODEL
-
     $sql = "SELECT *
+
             FROM bikes
+
             WHERE name LIKE ?
+
             OR brand LIKE ?
+
             OR model LIKE ?
+
             ORDER BY id DESC";
 
 
     $stmt = $conn->prepare($sql);
 
 
-    $searchValue = "%" . $search . "%";
+    $value = "%".$search."%";
 
 
     $stmt->bind_param(
         "sss",
-        $searchValue,
-        $searchValue,
-        $searchValue
+        $value,
+        $value,
+        $value
     );
 
 
@@ -67,15 +61,17 @@ if($search != "")
 
     $result = $stmt->get_result();
 
+
 }
 
 else
+
 {
 
-    // SHOW ALL BIKES
-
     $sql = "SELECT *
+
             FROM bikes
+
             ORDER BY id DESC";
 
 
@@ -95,10 +91,183 @@ else
 
 <head>
 
+
 <title>Customer Dashboard</title>
 
 
+<link rel="stylesheet" href="../Assets/css/style.css">
+
+
+
+<style>
+
+
+.search-box{
+
+text-align:center;
+
+margin-bottom:40px;
+
+}
+
+
+
+.search-box input[type=text]{
+
+
+width:350px;
+
+padding:12px;
+
+border-radius:8px;
+
+border:1px solid #ccc;
+
+
+}
+
+
+
+.bike-container{
+
+
+display:grid;
+
+grid-template-columns:
+
+repeat(auto-fit,minmax(280px,1fr));
+
+gap:25px;
+
+
+}
+
+
+
+.bike-card{
+
+
+background:white;
+
+border-radius:15px;
+
+overflow:hidden;
+
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+
+transition:.3s;
+
+
+}
+
+
+
+.bike-card:hover{
+
+
+transform:translateY(-5px);
+
+
+}
+
+
+
+.bike-card img{
+
+
+width:100%;
+
+height:220px;
+
+object-fit:cover;
+
+
+}
+
+
+
+.bike-info{
+
+
+padding:20px;
+
+
+}
+
+
+
+.bike-info h2{
+
+
+color:#111827;
+
+margin-bottom:10px;
+
+
+}
+
+
+
+.price{
+
+
+font-size:20px;
+
+font-weight:bold;
+
+color:#16a34a;
+
+
+}
+
+
+
+.stock{
+
+
+margin-top:10px;
+
+}
+
+
+
+.details-btn{
+
+
+display:inline-block;
+
+margin-top:15px;
+
+background:#2563eb;
+
+color:white;
+
+padding:10px 20px;
+
+border-radius:8px;
+
+text-decoration:none;
+
+
+}
+
+
+
+.details-btn:hover{
+
+
+background:#1d4ed8;
+
+
+}
+
+
+
+</style>
+
+
 </head>
+
 
 
 
@@ -106,11 +275,63 @@ else
 
 
 
-<h1>Customer Dashboard</h1>
+
+<header class="header">
+
+
+<div class="logo">
+
+🚲 BikeZone
+
+</div>
 
 
 
-<h2>
+<div class="nav">
+
+
+<a href="CustomerDashboard.php">
+
+Home
+
+</a>
+
+
+
+<a href="BuyingCart.php">
+
+My Cart
+
+</a>
+
+
+
+<a href="logout.php">
+
+Logout
+
+</a>
+
+
+
+</div>
+
+
+</header>
+
+
+
+
+
+
+
+<div class="container">
+
+
+
+
+
+<h1>
 
 Welcome,
 
@@ -120,7 +341,7 @@ echo htmlspecialchars($_SESSION["username"]);
 
 ?>
 
-</h2>
+</h1>
 
 
 
@@ -128,7 +349,10 @@ echo htmlspecialchars($_SESSION["username"]);
 
 
 
-<!-- SEARCH SECTION -->
+
+
+<div class="search-box">
+
 
 
 <form method="GET">
@@ -136,85 +360,48 @@ echo htmlspecialchars($_SESSION["username"]);
 
 <input type="text"
 
-       name="search"
+name="search"
 
-       placeholder="Search by bike name, brand or model"
+placeholder="Search bike name, brand or model"
 
-       value="<?php echo htmlspecialchars($search); ?>">
+value="<?php echo htmlspecialchars($search); ?>">
 
 
 
-<input type="submit"
+<input class="btn"
 
-       value="Search">
+type="submit"
 
+value="Search">
 
 
 </form>
 
 
 
-
 <br>
 
 
-<!-- HOME BUTTON -->
 
+<a class="btn"
 
-<a href="CustomerDashboard.php">
+href="CustomerDashboard.php">
 
-
-<input type="button"
-
-       value="Home Page">
-
+Home Page
 
 </a>
 
 
 
-<br><br>
+</div>
 
 
 
 
 
-<h2>
-
-Available Bikes
-
-</h2>
 
 
-
-
-<table border="1" cellpadding="10">
-
-
-<tr>
-
-
-<th>ID</th>
-
-<th>Image</th>
-
-<th>Bike Name</th>
-
-<th>Brand</th>
-
-<th>Model</th>
-
-<th>Price</th>
-
-<th>Quantity</th>
-
-<th>Description</th>
-
-<th>Action</th>
-
-
-</tr>
-
+<div class="bike-container">
 
 
 
@@ -227,7 +414,7 @@ if($result->num_rows > 0)
 {
 
 
-while($bike = $result->fetch_assoc())
+while($bike=$result->fetch_assoc())
 
 {
 
@@ -235,44 +422,22 @@ while($bike = $result->fetch_assoc())
 ?>
 
 
-<tr>
+
+<div class="bike-card">
 
 
 
-<td>
-
-<?php
-
-echo $bike["id"];
-
-?>
-
-</td>
+<img src="<?php echo htmlspecialchars($bike["image"]); ?>">
 
 
 
 
-<td>
 
-
-<img
-
-src="<?php echo htmlspecialchars($bike["image"]); ?>"
-
-width="100"
-
-height="80"
-
-
->
-
-
-</td>
+<div class="bike-info">
 
 
 
-
-<td>
+<h2>
 
 <?php
 
@@ -280,12 +445,14 @@ echo htmlspecialchars($bike["name"]);
 
 ?>
 
-</td>
+</h2>
 
 
 
 
-<td>
+<p>
+
+Brand:
 
 <?php
 
@@ -293,12 +460,14 @@ echo htmlspecialchars($bike["brand"]);
 
 ?>
 
-</td>
+</p>
 
 
 
 
-<td>
+<p>
+
+Model:
 
 <?php
 
@@ -306,70 +475,59 @@ echo htmlspecialchars($bike["model"]);
 
 ?>
 
-</td>
+</p>
 
 
 
 
-<td>
 
-<?php
+<p class="price">
 
-echo htmlspecialchars($bike["price"]);
-
-?>
-
-</td>
-
-
-
-
-<td>
+৳
 
 <?php
 
-echo htmlspecialchars($bike["quantity"]);
+echo number_format($bike["price"]);
 
 ?>
 
-</td>
+</p>
 
 
 
 
-<td>
+<p class="stock">
+
+Available:
 
 <?php
 
-echo htmlspecialchars($bike["description"]);
+echo $bike["quantity"];
 
 ?>
 
-</td>
+</p>
 
 
 
 
-<td>
+<a class="details-btn"
+
+href="BikeDetails.php?id=<?php echo $bike["id"]; ?>">
 
 
-<a href="BikeDetails.php?id=<?php echo $bike["id"]; ?>">
-
-
-<input type="button"
-
-       value="View Details">
+View Details
 
 
 </a>
 
 
-</td>
 
 
+</div>
 
 
-</tr>
+</div>
 
 
 
@@ -380,7 +538,6 @@ echo htmlspecialchars($bike["description"]);
 
 
 }
-
 
 else
 
@@ -390,19 +547,11 @@ else
 ?>
 
 
-<tr>
-
-
-<td colspan="9">
-
+<h2>
 
 No Bike Found
 
-
-</td>
-
-
-</tr>
+</h2>
 
 
 <?php
@@ -415,41 +564,28 @@ No Bike Found
 ?>
 
 
-</table>
+
+</div>
 
 
 
 
-<br><br>
-
-
-
-<a href="BuyingCart.php">
-
-
-<input type="button"
-
-       value="My Buying Cart">
-
-
-</a>
-
-
-
-<br><br>
+</div>
 
 
 
 
-<a href="logout.php">
 
 
-<input type="button"
 
-       value="Logout">
+<footer class="footer">
 
 
-</a>
+© 2026 BikeZone | Customer Panel
+
+
+</footer>
+
 
 
 

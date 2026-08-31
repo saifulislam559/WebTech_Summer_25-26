@@ -3,8 +3,6 @@
 session_start();
 
 
-// CUSTOMER SECURITY
-
 if (!isset($_SESSION["logged_In"]) ||
     $_SESSION["role"] != "customer")
 {
@@ -21,27 +19,27 @@ $customer_id = $_SESSION["user_id"];
 
 
 
-// GET CART ITEMS
+
+// GET CART DATA
 
 
-$sql = "SELECT cart.id AS cart_id,
-      
-               cart.quantity AS cart_quantity,
-               bikes.name,
+$sql = "SELECT 
 
-               bikes.brand,
+        cart.id AS cart_id,
 
-               bikes.model,
+        cart.quantity AS cart_quantity,
 
-               bikes.price,
+        bikes.name,
 
-               bikes.quantity,
+        bikes.brand,
 
-               bikes.image,
+        bikes.model,
 
-               bikes.description,
+        bikes.price,
 
-               users.username AS seller
+        bikes.image,
+
+        bikes.description
 
 
         FROM cart
@@ -49,18 +47,16 @@ $sql = "SELECT cart.id AS cart_id,
 
         INNER JOIN bikes
 
+
         ON cart.bike_id = bikes.id
 
 
-        INNER JOIN users
+        WHERE cart.customer_id=?";
 
-        ON bikes.seller_id = users.id
-
-
-        WHERE cart.customer_id = ?";
 
 
 $stmt = $conn->prepare($sql);
+
 
 
 $stmt->bind_param(
@@ -69,7 +65,9 @@ $stmt->bind_param(
 );
 
 
+
 $stmt->execute();
+
 
 
 $result = $stmt->get_result();
@@ -79,6 +77,7 @@ $result = $stmt->get_result();
 ?>
 
 
+
 <!DOCTYPE html>
 
 <html>
@@ -86,45 +85,266 @@ $result = $stmt->get_result();
 
 <head>
 
-<title>My Buying Cart</title>
+
+<title>
+
+My Buying Cart
+
+</title>
+
+
+<link rel="stylesheet" href="../Assets/css/style.css">
+
+
+
+<style>
+
+
+.cart-container{
+
+
+background:white;
+
+padding:30px;
+
+border-radius:20px;
+
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+
+
+}
+
+
+
+.cart-item{
+
+
+display:flex;
+
+align-items:center;
+
+justify-content:space-between;
+
+border-bottom:1px solid #ddd;
+
+padding:20px 0;
+
+
+}
+
+
+
+.cart-item img{
+
+
+width:150px;
+
+height:110px;
+
+object-fit:cover;
+
+border-radius:12px;
+
+
+}
+
+
+
+.cart-info{
+
+
+flex:1;
+
+margin-left:25px;
+
+
+}
+
+
+
+.cart-info h2{
+
+
+margin-bottom:10px;
+
+
+}
+
+
+
+.price{
+
+
+color:#16a34a;
+
+font-size:20px;
+
+font-weight:bold;
+
+
+}
+
+
+
+.subtotal{
+
+
+font-size:18px;
+
+font-weight:bold;
+
+
+}
+
+
+
+.remove-btn{
+
+
+background:#dc2626;
+
+color:white;
+
+padding:10px 18px;
+
+border-radius:8px;
+
+text-decoration:none;
+
+
+}
+
+
+
+.remove-btn:hover{
+
+
+background:#991b1b;
+
+
+}
+
+
+
+.total-box{
+
+
+text-align:right;
+
+margin-top:30px;
+
+
+}
+
+
+
+.total-box h2{
+
+
+font-size:28px;
+
+
+}
+
+
+
+.buy-btn{
+
+
+background:#16a34a;
+
+color:white;
+
+padding:14px 30px;
+
+border-radius:10px;
+
+text-decoration:none;
+
+font-size:18px;
+
+
+}
+
+
+
+</style>
+
 
 
 </head>
+
 
 
 <body>
 
 
 
-<h1>My Buying Cart</h1>
+
+<header class="header">
+
+
+<div class="logo">
+
+🚲 BikeZone
+
+</div>
 
 
 
-<table border="1" cellpadding="10">
+<div class="nav">
 
 
-<tr>
+<a href="CustomerDashboard.php">
 
-<th>Image</th>
+Home
 
-<th>Bike Name</th>
-
-<th>Brand</th>
-
-<th>Model</th>
-
-<th>Price</th>
-<th>Quantity</th>
-<th>Subtotal</th>
-
-<th>Seller</th>
-
-<th>Description</th>
-
-<th>Action</th>
+</a>
 
 
-</tr>
+<a href="BuyingCart.php">
+
+Cart
+
+</a>
+
+
+<a href="logout.php">
+
+Logout
+
+</a>
+
+
+
+</div>
+
+
+</header>
+
+
+
+
+
+
+
+<div class="container">
+
+
+
+<div class="cart-container">
+
+
+
+<h1>
+
+My Buying Cart
+
+</h1>
+
+
+
+<br>
 
 
 
@@ -140,41 +360,36 @@ if($result->num_rows > 0)
 {
 
 
-while($bike = $result->fetch_assoc())
+while($bike=$result->fetch_assoc())
 
 {
 
 
-$total += $bike["price"] * $bike["cart_quantity"];
+$subtotal = $bike["price"] * $bike["cart_quantity"];
+
+
+$total += $subtotal;
 
 
 
 ?>
 
 
-<tr>
 
-
-<td>
-
-
-<img
-
-src="<?php echo htmlspecialchars($bike["image"]); ?>"
-
-width="100"
-
-height="80"
-
-
->
-
-
-</td>
+<div class="cart-item">
 
 
 
-<td>
+<img src="<?php echo htmlspecialchars($bike["image"]); ?>">
+
+
+
+
+
+<div class="cart-info">
+
+
+<h2>
 
 <?php
 
@@ -182,12 +397,14 @@ echo htmlspecialchars($bike["name"]);
 
 ?>
 
-</td>
+</h2>
 
 
 
 
-<td>
+<p>
+
+Brand:
 
 <?php
 
@@ -195,12 +412,13 @@ echo htmlspecialchars($bike["brand"]);
 
 ?>
 
-</td>
+</p>
 
 
 
+<p>
 
-<td>
+Model:
 
 <?php
 
@@ -208,23 +426,28 @@ echo htmlspecialchars($bike["model"]);
 
 ?>
 
-</td>
+</p>
+
+
+
+<p>
+
+Price per Bike:
+
+<span class="price">
+
+৳<?php echo number_format($bike["price"]); ?>
+
+</span>
+
+</p>
 
 
 
 
-<td>
+<p>
 
-<?php
-
-echo htmlspecialchars($bike["price"]);
-
-?>
-
-</td>
-
-
-<td>
+Quantity:
 
 <?php
 
@@ -232,69 +455,43 @@ echo $bike["cart_quantity"];
 
 ?>
 
-</td>
-
-<td>
-
-<?php
-
-$subtotal = $bike["price"] * $bike["cart_quantity"];
-
-echo $subtotal;
-
-?>
-
-</td>
-
-
-<td>
-
-<?php
-
-echo htmlspecialchars($bike["seller"]);
-
-?>
-
-</td>
+</p>
 
 
 
 
-<td>
+<p class="subtotal">
 
-<?php
+Subtotal:
 
-echo htmlspecialchars($bike["description"]);
+৳<?php echo number_format($subtotal); ?>
 
-?>
 
-</td>
-
+</p>
 
 
 
-<td>
+</div>
 
 
-<a href="../Controller/delete.php?action=cart&id=<?php echo $bike["cart_id"]; ?>"
+
+
+<a class="remove-btn"
+
+href="../Controller/delete.php?action=cart&id=<?php echo $bike["cart_id"]; ?>"
 
 
 onclick="return confirm('Remove this bike from cart?');">
 
 
-<input type="button"
-
-value="Remove">
+Remove
 
 
 </a>
 
 
-</td>
 
-
-
-</tr>
+</div>
 
 
 
@@ -307,30 +504,37 @@ value="Remove">
 ?>
 
 
-<tr>
+
+<div class="total-box">
 
 
-<td colspan="4">
+<h2>
 
-<b>Total</b>
+Total:
 
-</td>
-
-
-<td colspan="4">
+৳<?php echo number_format($total); ?>
 
 
-<b>
-
-<?php echo $total; ?>
-
-</b>
+</h2>
 
 
-</td>
+
+<br>
 
 
-</tr>
+
+<a class="buy-btn"
+
+href="../Controller/buyNow.php">
+
+
+Buy Now
+
+
+</a>
+
+
+</div>
 
 
 
@@ -347,19 +551,29 @@ else
 ?>
 
 
-<tr>
+
+<h2>
+
+Your Cart is Empty
+
+</h2>
 
 
-<td colspan="8">
+
+<br>
 
 
-Your cart is empty
+
+<a class="btn"
+
+href="CustomerDashboard.php">
 
 
-</td>
+Continue Shopping
 
 
-</tr>
+</a>
+
 
 
 <?php
@@ -371,42 +585,26 @@ Your cart is empty
 ?>
 
 
-</table>
 
-<br><br>
-
-<a href="../Controller/buyNow.php">
-
-<input type="button" value="Buy Now">
-
-</a>
-
-<br><br>
-<a href="CustomerDashboard.php">
+</div>
 
 
-<input type="button"
-
-value="Continue Shopping">
-
-
-</a>
+</div>
 
 
 
-<br><br>
 
 
 
-<a href="logout.php">
+
+<footer class="footer">
 
 
-<input type="button"
-
-value="Logout">
+© 2026 BikeZone | Customer Panel
 
 
-</a>
+</footer>
+
 
 
 

@@ -3,18 +3,14 @@
 session_start();
 
 
+// SELLER SECURITY
 
 if (!isset($_SESSION["logged_In"]) ||
     $_SESSION["role"] != "seller")
-
 {
-
     header("Location: loginpage.php");
-
     exit;
-
 }
-
 
 
 include "../Model/db.php";
@@ -25,9 +21,14 @@ $seller_id = $_SESSION["user_id"];
 
 
 
-$sql = "SELECT * FROM bikes
+// GET SELLER PRODUCTS
 
-        WHERE seller_id = ?
+
+$sql = "SELECT *
+
+        FROM bikes
+
+        WHERE seller_id=?
 
         ORDER BY id DESC";
 
@@ -36,13 +37,9 @@ $sql = "SELECT * FROM bikes
 $stmt = $conn->prepare($sql);
 
 
-
 $stmt->bind_param(
-
     "i",
-
     $seller_id
-
 );
 
 
@@ -52,6 +49,7 @@ $stmt->execute();
 
 
 $result = $stmt->get_result();
+
 
 
 ?>
@@ -64,20 +62,158 @@ $result = $stmt->get_result();
 
 <head>
 
-<title>Selling Products</title>
+
+<title>My Selling Products</title>
+
+
+<link rel="stylesheet" href="../Assets/css/style.css">
+
+
+
+<style>
+
+
+.product-img{
+
+width:120px;
+
+height:90px;
+
+object-fit:cover;
+
+border-radius:10px;
+
+}
+
+
+
+.price{
+
+font-weight:bold;
+
+color:#16a34a;
+
+}
+
+
+
+.delete-btn{
+
+background:#dc2626;
+
+color:white;
+
+padding:8px 15px;
+
+border-radius:8px;
+
+text-decoration:none;
+
+}
+
+
+
+.delete-btn:hover{
+
+background:#991b1b;
+
+}
+
+
+
+</style>
+
 
 
 </head>
 
 
+
+
 <body>
 
 
-<h1>Selling Products</h1>
+
+
+<header class="header">
+
+
+<div class="logo">
+
+🚲 BikeZone Seller
+
+</div>
 
 
 
-<table border="1">
+
+<div class="nav">
+
+
+<a href="SellerDashboard.php">
+
+Dashboard
+
+</a>
+
+
+
+<a href="SellBike.php">
+
+Add Bike
+
+</a>
+
+
+
+<a href="logout.php">
+
+Logout
+
+</a>
+
+
+
+</div>
+
+
+
+</header>
+
+
+
+
+
+
+
+<div class="container">
+
+
+
+<div class="card">
+
+
+
+<h1>
+
+My Selling Products
+
+</h1>
+
+
+
+<br>
+
+
+
+
+
+<div class="table-box">
+
+
+
+<table>
+
 
 
 <tr>
@@ -85,7 +221,7 @@ $result = $stmt->get_result();
 
 <th>ID</th>
 
-<th>Bike Image</th>
+<th>Image</th>
 
 <th>Bike Name</th>
 
@@ -115,7 +251,7 @@ if($result->num_rows > 0)
 {
 
 
-while($bike = $result->fetch_assoc())
+while($bike=$result->fetch_assoc())
 
 {
 
@@ -123,7 +259,10 @@ while($bike = $result->fetch_assoc())
 ?>
 
 
+
 <tr>
+
+
 
 
 <td>
@@ -134,22 +273,21 @@ while($bike = $result->fetch_assoc())
 
 
 
+
+
 <td>
 
 
 <img
 
-src="<?php echo $bike["image"]; ?>"
+class="product-img"
 
-width="100"
+src="<?php echo htmlspecialchars($bike["image"]); ?>">
 
-height="80"
-
-
->
 
 
 </td>
+
 
 
 
@@ -167,6 +305,7 @@ echo htmlspecialchars($bike["name"]);
 
 
 
+
 <td>
 
 <?php
@@ -176,6 +315,7 @@ echo htmlspecialchars($bike["brand"]);
 ?>
 
 </td>
+
 
 
 
@@ -193,15 +333,19 @@ echo htmlspecialchars($bike["model"]);
 
 
 
-<td>
+
+<td class="price">
+
+৳
 
 <?php
 
-echo $bike["price"];
+echo number_format($bike["price"]);
 
 ?>
 
 </td>
+
 
 
 
@@ -219,6 +363,7 @@ echo $bike["quantity"];
 
 
 
+
 <td>
 
 <?php
@@ -232,19 +377,23 @@ echo htmlspecialchars($bike["description"]);
 
 
 
+
 <td>
 
 
-<a href="../Controller/delete.php?action=bike&id=<?php echo $bike["id"]; ?>"
+
+<a class="delete-btn"
+
+href="../Controller/delete.php?action=bike&id=<?php echo $bike["id"]; ?>"
+
+onclick="return confirm('Delete this bike?');">
 
 
-onclick="return confirm('Are you sure you want to delete this bike?');">
-
-
-<input type="button" value="Delete">
+Delete
 
 
 </a>
+
 
 
 </td>
@@ -263,7 +412,6 @@ onclick="return confirm('Are you sure you want to delete this bike?');">
 
 
 }
-
 
 else
 
@@ -273,18 +421,25 @@ else
 ?>
 
 
+
 <tr>
+
 
 <td colspan="9">
 
+
 No Selling Products Found
 
+
 </td>
+
 
 </tr>
 
 
+
 <?php
+
 
 }
 
@@ -297,16 +452,50 @@ No Selling Products Found
 
 
 
+</div>
+
+
+
 
 <br>
 
 
 
-<a href="SellerDashboard.php">
 
-Back to Dashboard
+<a class="btn"
+
+href="SellerDashboard.php">
+
+
+Back To Dashboard
+
 
 </a>
+
+
+
+
+</div>
+
+
+
+</div>
+
+
+
+
+
+
+
+<footer class="footer">
+
+
+© 2026 BikeZone | Seller Panel
+
+
+</footer>
+
+
 
 
 

@@ -2,158 +2,360 @@
 
 <html>
 
+
 <head>
 
-    <title>Registration</title>
+
+<title>
+
+BikeZone Registration
+
+</title>
+
+
+
+<link rel="stylesheet" href="../Assets/css/style.css">
+
+
+
+<style>
+
+
+.auth-body{
+
+min-height:100vh;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+background:#f3f4f6;
+
+}
+
+
+
+.auth-card{
+
+
+width:450px;
+
+background:white;
+
+padding:40px;
+
+border-radius:20px;
+
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+
+
+}
+
+
+
+.auth-card h1{
+
+text-align:center;
+
+margin-bottom:30px;
+
+
+}
+
+
+
+.form-group{
+
+
+margin-bottom:18px;
+
+
+}
+
+
+
+.form-group label{
+
+
+display:block;
+
+font-weight:bold;
+
+margin-bottom:7px;
+
+
+}
+
+
+
+.form-group input,
+.form-group select{
+
+
+width:100%;
+
+padding:12px;
+
+border-radius:8px;
+
+border:1px solid #ccc;
+
+
+}
+
+
+
+.register-btn{
+
+
+width:100%;
+
+background:#16a34a;
+
+color:white;
+
+padding:12px;
+
+border:none;
+
+border-radius:8px;
+
+cursor:pointer;
+
+font-size:16px;
+
+
+}
+
+
+
+.register-btn:hover{
+
+
+background:#15803d;
+
+
+}
+
+
+.register-link{
+
+    text-align:center;
+
+    margin-top:20px;
+
+    font-size:15px;
+
+}
+
+
+.register-link a{
+
+    color:#2563eb;
+
+    text-decoration:none;
+
+    font-weight:bold;
+
+}
+
+
+.register-link a:hover{
+
+    text-decoration:underline;
+
+}
+
+</style>
+
+
 
 </head>
 
-<body>
-
-    <h1>User Registration</h1>
-
-    <form method="post"
-          action="../Controller/registrationValidation.php">
-
-        <table>
-
-            <tr>
-
-                <td>
-                    <label>Name:</label>
-                </td>
-
-                <td>
-                    <input type="text"
-                           name="name">
-                </td>
-
-            </tr>
 
 
-            <tr>
 
-                <td>
-                    <label>Email:</label>
-                </td>
-
-                <td>
-                    <input type="email"
-                           name="email">
-                </td>
-
-            </tr>
+<body class="auth-body">
 
 
-            <tr>
-
-                <td>
-                    <label>Username:</label>
-                </td>
-
-                <td>
-                    <input type="text"
-                           name="username">
-                </td>
-
-            </tr>
 
 
-            <tr>
-
-                <td>
-                    <label>Password:</label>
-                </td>
-
-                <td>
-                    <input type="password"
-                           name="password">
-                </td>
-
-            </tr>
+<div class="auth-card">
 
 
-            <tr>
 
-                <td>
-                    <label>Confirm Password:</label>
-                </td>
+<h1>
 
-                <td>
-                    <input type="password"
-                           name="confirmPassword">
-                </td>
+🚲 Create Account
 
-            </tr>
+</h1>
 
 
-            <tr>
-
-                <td>
-                    <label>Register As:</label>
-                </td>
-
-                <td>
-
-                    <input type="radio"
-                           name="role"
-                           value="seller">
-
-                    Seller
-
-                    <br>
-
-                    <input type="radio"
-                           name="role"
-                           value="customer">
-
-                    Customer
-
-                    <!--<br>
-
-                    <input type="radio"
-                           name="role"
-                           value="admin">
-
-                    admin-->
-
-                </td>
-
-            </tr>
 
 
-            <tr>
+<form method="POST"
 
-                <td></td>
-
-                <td>
-
-                    <input type="submit"
-                           name="register"
-                           value="Register">
-
-                    <input type="reset"
-                           value="Reset">
-
-                </td>
-
-            </tr>
-
-        </table>
-
-    </form>
+action="../Controller/registrationValidation.php">
 
 
-    <p>
 
-        Already have an account?
 
-        <a href="loginpage.php">
-            Login
-        </a>
 
-    </p>
+<div class="form-group">
+
+
+<label>
+
+Name
+
+</label>
+
+
+<input type="text"
+
+name="name"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Email
+
+</label>
+
+
+<input type="email"
+
+name="email"
+
+required>
+
+
+</div>
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Username
+
+</label>
+
+
+<input type="text"
+
+name="username"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Password
+
+</label>
+
+
+<input type="password"
+
+name="password"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Account Type
+
+</label>
+
+
+
+<select name="role">
+
+
+<option value="customer">
+
+Customer
+
+</option>
+
+
+
+<option value="seller">
+
+Seller
+
+</option>
+</select>
+</div>
+
+
+<input class="register-btn"
+
+type="submit"
+
+value="Register">
+
+
+</form>
+
+
+
+<div class="register-link">
+
+
+Already have an account?
+
+
+<a href="loginPage.php">
+
+Login
+</a>
+</div>
+</div>
+
+
 
 </body>
+
 
 </html>

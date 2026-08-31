@@ -3,298 +3,405 @@
 session_start();
 
 
+// SELLER SECURITY
+
 if (!isset($_SESSION["logged_In"]) ||
     $_SESSION["role"] != "seller")
 {
     header("Location: loginpage.php");
-
     exit;
 }
 
 
-include "../Controller/SellerBikeController.php";
-
 ?>
+
 
 <!DOCTYPE html>
 
 <html>
 
+
 <head>
 
-    <title>Sell Bike</title>
+
+<title>Add New Bike</title>
 
 
-    <script>
-
-        function collect_data()
-        {
-
-            let name =
-                document.getElementById("bike_name").value.trim();
-
-            let brand =
-                document.getElementById("brand").value.trim();
-
-            let model =
-                document.getElementById("model").value.trim();
-
-            let price =
-                document.getElementById("price").value.trim();
-
-            let quantity =
-                document.getElementById("quantity").value.trim();
-
-            let description =
-                document.getElementById("description").value.trim();
-
-            let image =
-                document.getElementById("bike_image").value;
+<link rel="stylesheet" href="../Assets/css/style.css">
 
 
-            let valid = true;
 
-            let message = "";
-
-
-            if(name.length == 0)
-            {
-                message += "Bike Name is required\n";
-
-                valid = false;
-            }
+<style>
 
 
-            if(brand.length == 0)
-            {
-                message += "Brand is required\n";
+.form-box{
 
-                valid = false;
-            }
+    width:600px;
 
+    margin:auto;
 
-            if(model.length == 0)
-            {
-                message += "Model is required\n";
-
-                valid = false;
-            }
+}
 
 
-            if(price.length == 0 || Number(price) <= 0)
-            {
-                message += "Enter a valid Price\n";
 
-                valid = false;
-            }
+.form-group{
 
+    margin-bottom:20px;
 
-            if(quantity.length == 0 || Number(quantity) <= 0)
-            {
-                message += "Enter a valid Quantity\n";
-
-                valid = false;
-            }
+}
 
 
-            if(description.length == 0)
-            {
-                message += "Description is required\n";
 
-                valid = false;
-            }
+.form-group label{
 
+    display:block;
 
-            if(image.length == 0)
-            {
-                message += "Please select a Bike Image\n";
+    margin-bottom:8px;
 
-                valid = false;
-            }
+    font-weight:bold;
+
+}
 
 
-            if(!valid)
-            {
-                alert(message);
-            }
+
+.form-group input,
+.form-group textarea{
 
 
-            return valid;
+    width:100%;
 
-        }
+    padding:12px;
 
-    </script>
+    border:1px solid #ddd;
+
+    border-radius:8px;
+
+    font-size:15px;
+
+
+}
+
+
+
+.form-group textarea{
+
+    height:100px;
+
+    resize:none;
+
+}
+
+
+
+</style>
+
 
 </head>
 
 
+
 <body>
 
-    <h1>Sell Your Bike</h1>
 
 
-    <form method="post"
-          enctype="multipart/form-data"
-          onsubmit="return collect_data()">
+
+<header class="header">
 
 
-        <table>
+<div class="logo">
+
+🚲 BikeZone Seller
+
+</div>
 
 
-            <tr>
 
-                <td>
-                    <label for="bike_name">
-                        Bike Name:
-                    </label>
-                </td>
-
-                <td>
-                    <input type="text"
-                           id="bike_name"
-                           name="bike_name">
-                </td>
-
-            </tr>
+<div class="nav">
 
 
-            <tr>
+<a href="SellerDashboard.php">
 
-                <td>
-                    <label for="brand">
-                        Brand:
-                    </label>
-                </td>
+Dashboard
 
-                <td>
-                    <input type="text"
-                           id="brand"
-                           name="brand">
-                </td>
-
-            </tr>
+</a>
 
 
-            <tr>
+<a href="SellingProducts.php">
 
-                <td>
-                    <label for="model">
-                        Model:
-                    </label>
-                </td>
+My Products
 
-                <td>
-                    <input type="text"
-                           id="model"
-                           name="model">
-                </td>
-
-            </tr>
+</a>
 
 
-            <tr>
+<a href="logout.php">
 
-                <td>
-                    <label for="price">
-                        Price:
-                    </label>
-                </td>
+Logout
 
-                <td>
-                    <input type="number"
-                           id="price"
-                           name="price">
-                </td>
-
-            </tr>
+</a>
 
 
-            <tr>
-
-                <td>
-                    <label for="quantity">
-                        Quantity:
-                    </label>
-                </td>
-
-                <td>
-                    <input type="number"
-                           id="quantity"
-                           name="quantity">
-                </td>
-
-            </tr>
+</div>
 
 
-            <tr>
-
-                <td>
-                    <label for="description">
-                        Description:
-                    </label>
-                </td>
-
-                <td>
-
-                    <textarea
-                        id="description"
-                        name="description"
-                        rows="10"
-                        cols="25"
-                        style="resize:none;"></textarea>
-
-                </td>
-
-            </tr>
+</header>
 
 
-            <tr>
-
-                <td>
-                    <label for="bike_image">
-                        Bike Image:
-                    </label>
-                </td>
-
-                <td>
-
-                    <input type="file"
-                           id="bike_image"
-                           name="bike_image">
-
-                </td>
-
-            </tr>
 
 
-            <tr>
-
-                <td colspan="2">
-
-                    <input type="submit"
-                           id="submit"
-                           name="submit"
-                           value="SELL BIKE">
-
-                </td>
-
-            </tr>
 
 
-        </table>
+
+<div class="container">
 
 
-    </form>
+
+<div class="card form-box">
 
 
-    <br>
+
+<h1>
+
+Add New Bike
+
+</h1>
 
 
-    <a href="SellerDashboard.php">
-        Back to Dashboard
-    </a>
+
+<br>
+
+
+
+
+<form method="POST"
+
+action="../Controller/SellerBikeController.php"
+
+enctype="multipart/form-data">
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Bike Name
+
+</label>
+
+
+<input type="text"
+
+name="name"
+
+placeholder="Enter bike name"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Brand
+
+</label>
+
+
+<input type="text"
+
+name="brand"
+
+placeholder="Enter brand"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Model
+
+</label>
+
+
+<input type="text"
+
+name="model"
+
+placeholder="Enter model"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Price
+
+</label>
+
+
+<input type="number"
+
+name="price"
+
+placeholder="Enter price"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Quantity
+
+</label>
+
+
+<input type="number"
+
+name="quantity"
+
+placeholder="Available quantity"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Description
+
+</label>
+
+
+<textarea
+
+name="description"
+
+placeholder="Write bike details">
+
+</textarea>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="form-group">
+
+
+<label>
+
+Bike Image
+
+</label>
+
+
+<input type="file"
+
+name="image"
+
+required>
+
+
+</div>
+
+
+
+
+
+
+
+<input class="btn"
+
+type="submit"
+
+value="Add Bike">
+
+
+
+
+
+</form>
+
+
+
+</div>
+
+
+
+</div>
+
+
+
+
+
+
+
+<footer class="footer">
+
+
+© 2026 BikeZone | Seller Panel
+
+
+</footer>
+
 
 
 </body>
+
 
 </html>

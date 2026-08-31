@@ -3,8 +3,6 @@
 session_start();
 
 
-// ADMIN SECURITY
-
 if (!isset($_SESSION["logged_In"]) ||
     $_SESSION["role"] != "admin")
 {
@@ -14,10 +12,6 @@ if (!isset($_SESSION["logged_In"]) ||
 
 
 include "../Model/db.php";
-
-
-
-// GET ACTIVITY DATA
 
 
 $sql = "SELECT 
@@ -47,11 +41,9 @@ $sql = "SELECT
         ON activity.bike_id = bikes.id
 
 
-
         INNER JOIN users AS seller
 
         ON activity.seller_id = seller.id
-
 
 
         INNER JOIN users AS customer
@@ -59,14 +51,10 @@ $sql = "SELECT
         ON activity.customer_id = customer.id
 
 
-
         ORDER BY activity.id DESC";
 
 
-
 $result = $conn->query($sql);
-
-
 
 ?>
 
@@ -75,31 +63,79 @@ $result = $conn->query($sql);
 
 <html>
 
-
 <head>
 
-<title>Buy & Sell Activity</title>
+<title>Activity</title>
+
+
+<link rel="stylesheet" href="../Assets/css/style.css">
+
 
 </head>
-
 
 
 <body>
 
 
 
-<h1>Buy & Sell Activity</h1>
+<header class="header">
+
+
+<div class="logo">
+
+🚲 BikeZone Admin
+
+</div>
 
 
 
-<table border="1" cellpadding="10">
+<div class="nav">
+
+<a href="admin.php">
+Dashboard
+</a>
+
+
+<a href="logout.php">
+Logout
+</a>
+
+
+</div>
+
+
+</header>
+
+
+
+
+<div class="container">
+
+
+
+<div class="card">
+
+
+<h1>
+Buy & Sell Activity
+</h1>
+
+
+<br>
+
+
+
+<div class="table-box">
+
+
+<table>
 
 
 <tr>
 
 <th>ID</th>
 
-<th>Bike Name</th>
+<th>Bike</th>
 
 <th>Seller</th>
 
@@ -118,6 +154,7 @@ $result = $conn->query($sql);
 
 
 
+
 <?php
 
 
@@ -126,7 +163,7 @@ if($result->num_rows > 0)
 {
 
 
-while($activity = $result->fetch_assoc())
+while($activity=$result->fetch_assoc())
 
 {
 
@@ -138,109 +175,46 @@ while($activity = $result->fetch_assoc())
 
 
 <td>
-
-<?php
-
-echo $activity["id"];
-
-?>
-
+<?php echo $activity["id"]; ?>
 </td>
-
 
 
 <td>
-
-<?php
-
-echo htmlspecialchars($activity["bike_name"]);
-
-?>
-
+<?php echo htmlspecialchars($activity["bike_name"]); ?>
 </td>
-
-
 
 
 <td>
-
-<?php
-
-echo htmlspecialchars($activity["seller_name"]);
-
-?>
-
+<?php echo htmlspecialchars($activity["seller_name"]); ?>
 </td>
-
-
 
 
 <td>
-
-<?php
-
-echo htmlspecialchars($activity["customer_name"]);
-
-?>
-
+<?php echo htmlspecialchars($activity["customer_name"]); ?>
 </td>
-
-
 
 
 <td>
-
-<?php
-
-echo $activity["quantity"];
-
-?>
-
+<?php echo $activity["quantity"]; ?>
 </td>
-
-
 
 
 <td>
-
-<?php
-
-echo $activity["total_price"];
-
-?>
-
+<?php echo $activity["total_price"]; ?>
 </td>
-
-
 
 
 <td>
-
-<?php
-
-echo htmlspecialchars($activity["status"]);
-
-?>
-
+<?php echo htmlspecialchars($activity["status"]); ?>
 </td>
-
-
 
 
 <td>
-
-<?php
-
-echo $activity["created_at"];
-
-?>
-
+<?php echo $activity["created_at"]; ?>
 </td>
-
 
 
 </tr>
-
 
 
 <?php
@@ -261,19 +235,16 @@ else
 
 <tr>
 
-
 <td colspan="8">
 
-No Buying Activity Found
+No Activity Found
 
 </td>
-
 
 </tr>
 
 
 <?php
-
 
 }
 
@@ -284,25 +255,36 @@ No Buying Activity Found
 </table>
 
 
+</div>
+
 
 <br>
 
 
+<a class="btn" href="admin.php">
 
-<a href="admin.php">
-
-
-<input type="button"
-
-value="Back to Dashboard">
-
+Back To Dashboard
 
 </a>
 
 
 
+</div>
+
+
+</div>
+
+
+
+
+<footer class="footer">
+
+© 2026 BikeZone | Admin Panel
+
+</footer>
+
+
 
 </body>
-
 
 </html>

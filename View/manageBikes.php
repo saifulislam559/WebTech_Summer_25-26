@@ -3,7 +3,7 @@
 session_start();
 
 
-/* ADMIN SECURITY */
+// ADMIN SECURITY
 
 if (!isset($_SESSION["logged_In"]) ||
     $_SESSION["role"] != "admin")
@@ -16,190 +16,472 @@ if (!isset($_SESSION["logged_In"]) ||
 include "../Model/db.php";
 
 
-/* GET BIKES */
 
-$sql = "SELECT bikes.id,
-               bikes.name,
-               bikes.brand,
-               bikes.model,
-               bikes.price,
-               bikes.quantity,
-               bikes.description,
-               bikes.image,
-               users.username AS seller
+// GET BIKES
+
+
+$sql = "SELECT 
+
+        bikes.id,
+
+        bikes.name,
+
+        bikes.brand,
+
+        bikes.model,
+
+        bikes.price,
+
+        bikes.quantity,
+
+        bikes.description,
+
+        bikes.image,
+
+        users.username AS seller
+
 
         FROM bikes
 
+
         INNER JOIN users
+
         ON bikes.seller_id = users.id
+
 
         ORDER BY bikes.id DESC";
 
 
+
 $result = $conn->query($sql);
 
+
+
 ?>
+
 
 <!DOCTYPE html>
 
 <html>
 
+
 <head>
 
-    <title>Manage Bikes</title>
+
+<title>Manage Bikes</title>
+
+
+<link rel="stylesheet" href="../Assets/css/style.css">
+
+
+<style>
+
+
+.product-img{
+
+width:120px;
+
+height:90px;
+
+object-fit:cover;
+
+border-radius:10px;
+
+}
+
+
+
+.price{
+
+font-weight:bold;
+
+color:#16a34a;
+
+}
+
+
+
+.seller-badge{
+
+background:#2563eb;
+
+color:white;
+
+padding:6px 12px;
+
+border-radius:20px;
+
+font-size:13px;
+
+}
+
+
+
+
+</style>
+
 
 </head>
+
+
 
 <body>
 
 
-<h1>Manage Bikes</h1>
 
 
-<table border="1" cellpadding="10">
-
-    <tr>
-
-        <th>ID</th>
-
-        <th>Image</th>
-
-        <th>Bike Name</th>
-
-        <th>Brand</th>
-
-        <th>Model</th>
-
-        <th>Price</th>
-
-        <th>Quantity</th>
-
-        <th>Description</th>
-
-        <th>Seller</th>
-
-    </tr>
+<header class="header">
 
 
-    <?php
+<div class="logo">
 
-    if ($result->num_rows > 0)
-    {
+🚲 BikeZone Admin
 
-        while ($bike = $result->fetch_assoc())
-        {
-
-    ?>
-
-    <tr>
-
-        <td>
-            <?php echo $bike["id"]; ?>
-        </td>
+</div>
 
 
-        <td>
 
-            <img
-                src="<?php echo htmlspecialchars($bike["image"]); ?>"
-                width="100"
-                height="80"
-            >
-
-        </td>
+<div class="nav">
 
 
-        <td>
-            <?php
-            echo htmlspecialchars($bike["name"]);
-            ?>
-        </td>
+<a href="admin.php">
+
+Dashboard
+
+</a>
 
 
-        <td>
-            <?php
-            echo htmlspecialchars($bike["brand"]);
-            ?>
-        </td>
+<a href="logout.php">
+
+Logout
+
+</a>
 
 
-        <td>
-            <?php
-            echo htmlspecialchars($bike["model"]);
-            ?>
-        </td>
+</div>
 
 
-        <td>
-            <?php
-            echo htmlspecialchars($bike["price"]);
-            ?>
-        </td>
+
+</header>
 
 
-        <td>
-            <?php
-            echo htmlspecialchars($bike["quantity"]);
-            ?>
-        </td>
 
 
-        <td>
-            <?php
-            echo htmlspecialchars($bike["description"]);
-            ?>
-        </td>
 
 
-        <td>
-            <?php
-            echo htmlspecialchars($bike["seller"]);
-            ?>
-        </td>
-
-    </tr>
+<div class="container">
 
 
-    <?php
 
-        }
+<div class="card">
 
-    }
-    else
-    {
 
-    ?>
 
-    <tr>
+<h1>
 
-        <td colspan="9">
+Manage Bikes
 
-            No Bikes Found
+</h1>
 
-        </td>
-
-    </tr>
-
-    <?php
-
-    }
-
-    ?>
-
-</table>
 
 
 <br>
 
 
-<a href="admin.php">
 
-    <input type="button"
-           value="Back to Dashboard">
+<div class="table-box">
+
+
+
+<table>
+
+
+
+<tr>
+
+
+<th>ID</th>
+
+<th>Image</th>
+
+<th>Bike Name</th>
+
+<th>Brand</th>
+
+<th>Model</th>
+
+<th>Price</th>
+
+<th>Quantity</th>
+
+<th>Description</th>
+
+<th>Seller</th>
+
+
+</tr>
+
+
+
+
+
+<?php
+
+
+if($result->num_rows > 0)
+
+{
+
+
+while($bike=$result->fetch_assoc())
+
+{
+
+
+?>
+
+
+
+<tr>
+
+
+
+<td>
+
+<?php echo $bike["id"]; ?>
+
+</td>
+
+
+
+
+<td>
+
+
+<img
+
+class="product-img"
+
+src="<?php echo htmlspecialchars($bike["image"]); ?>">
+
+
+
+</td>
+
+
+
+
+<td>
+
+<?php
+
+echo htmlspecialchars($bike["name"]);
+
+?>
+
+</td>
+
+
+
+
+<td>
+
+<?php
+
+echo htmlspecialchars($bike["brand"]);
+
+?>
+
+</td>
+
+
+
+
+<td>
+
+<?php
+
+echo htmlspecialchars($bike["model"]);
+
+?>
+
+</td>
+
+
+
+
+<td class="price">
+
+৳
+
+<?php
+
+echo number_format($bike["price"]);
+
+?>
+
+</td>
+
+
+
+
+<td>
+
+<?php
+
+if($bike["quantity"] > 0)
+
+{
+
+    echo $bike["quantity"];
+
+}
+
+else
+
+{
+
+    echo "Out of Stock";
+
+}
+
+?>
+
+</td>
+
+
+
+
+
+<td>
+
+
+<?php
+
+echo htmlspecialchars($bike["description"]);
+
+?>
+
+
+</td>
+
+
+
+
+
+<td>
+
+
+
+<span class="seller-badge">
+
+
+<?php
+
+echo htmlspecialchars($bike["seller"]);
+
+?>
+
+
+</span>
+
+
+
+</td>
+
+
+
+
+</tr>
+
+
+
+<?php
+
+
+}
+
+
+}
+
+else
+
+{
+
+
+?>
+
+
+<tr>
+
+
+<td colspan="9">
+
+No Bikes Found
+
+</td>
+
+
+</tr>
+
+
+<?php
+
+
+}
+
+
+?>
+
+
+
+</table>
+
+
+</div>
+
+
+
+
+<br>
+
+
+
+<a class="btn"
+
+href="admin.php">
+
+
+Back To Dashboard
+
 
 </a>
 
 
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+<footer class="footer">
+
+
+© 2026 BikeZone | Bike Management
+
+
+</footer>
+
+
+
+
 </body>
+
 
 </html>
