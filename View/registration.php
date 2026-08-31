@@ -109,13 +109,13 @@
 
                     Customer
 
-                    <br>
+                    <!--<br>
 
                     <input type="radio"
                            name="role"
                            value="admin">
 
-                    admin
+                    admin-->
 
                 </td>
 
