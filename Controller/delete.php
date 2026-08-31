@@ -131,7 +131,55 @@ else if($action == "bike")
 
 }
 
+// ================================
+// CUSTOMER REMOVE CART ITEM
+// ================================
 
+else if($action == "cart")
+{
+
+
+    if($_SESSION["role"] != "customer")
+    {
+        die("Access Denied");
+    }
+
+
+
+    $customer_id = $_SESSION["user_id"];
+
+
+
+    $sql = "DELETE FROM cart
+
+            WHERE id=?
+
+            AND customer_id=?";
+
+
+
+    $stmt = $conn->prepare($sql);
+
+
+
+    $stmt->bind_param(
+        "ii",
+        $id,
+        $customer_id
+    );
+
+
+
+    $stmt->execute();
+
+
+
+    header("Location: ../View/BuyingCart.php");
+
+    exit;
+
+
+}
 
 
 // ================================
